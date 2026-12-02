@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bingo.App/Bingo.App.csproj" />
+    <Project Path="src/Bingo.Core/Bingo.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bingo.Core.Tests/Bingo.Core.Tests.csproj" />
+  </Folder>
+</Solution>

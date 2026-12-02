@@ -1,0 +1,170 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ============================================================
+         Marca de la aplicación (vectorial, 100 x 100).
+         Inspirada en el icono de referencia: cuadrado azul redondeado,
+         estrellas, banda de marquesina con «PREMIO», bombo dorado con
+         bola numerada, confeti y el rótulo «BINGO» en oro con perfil rojo.
+         Al ser vectorial se usa igual a 32 px (icono) que a 256 px.
+         ============================================================ -->
+    <LinearGradientBrush x:Key="LogoBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF2F86E8" Offset="0" />
+        <GradientStop Color="#FF1257B4" Offset="0.55" />
+        <GradientStop Color="#FF08245C" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LogoGoldBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFF3B8" Offset="0" />
+        <GradientStop Color="#FFFFD24A" Offset="0.45" />
+        <GradientStop Color="#FFE9A118" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LogoBallBrush" StartPoint="0,0" EndPoint="0.4,1">
+        <GradientStop Color="#FFFF7A6B" Offset="0" />
+        <GradientStop Color="#FFE23B2C" Offset="0.55" />
+        <GradientStop Color="#FF8E1B12" Offset="1" />
+    </LinearGradientBrush>
+
+    <RadialGradientBrush x:Key="LogoGlowBrush">
+        <GradientStop Color="#66FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </RadialGradientBrush>
+
+    <SolidColorBrush x:Key="LogoGoldStrokeBrush" Color="#FFFFC93C" />
+    <SolidColorBrush x:Key="LogoCyanStrokeBrush" Color="#FF7FD8FB" />
+    <SolidColorBrush x:Key="LogoBallCoreBrush" Color="#FFFFF6E8" />
+    <SolidColorBrush x:Key="LogoBallNumberBrush" Color="#FF6E140C" />
+    <SolidColorBrush x:Key="LogoMarqueeBrush" Color="#FF0B2A63" />
+    <SolidColorBrush x:Key="LogoMarqueeBulbBrush" Color="#FFFFF3B8" />
+
+    <!-- Estrella de 5 puntas en una caja de 20 x 20 -->
+    <PathGeometry x:Key="LogoStarGeometry"
+                  Figures="M10,0.6 L12.6,6.7 L19.2,7.3 L14.3,11.7 L15.7,18.2 L10,14.8 L4.3,18.2 L5.7,11.7 L0.8,7.3 L7.4,6.7 Z" />
+    <!-- Marca reutilizable: se dibuja en el tamaño que se le dé -->
+    <Style x:Key="AppLogoMarkStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox Stretch="Uniform">
+                        <Canvas Width="100" Height="100">
+
+                            <!-- Fondo del icono -->
+                            <Rectangle Width="96" Height="96" Canvas.Left="2" Canvas.Top="2"
+                                       RadiusX="21" RadiusY="21"
+                                       Fill="{StaticResource LogoBackgroundBrush}"
+                                       Stroke="{StaticResource LogoCyanStrokeBrush}" StrokeThickness="2.4" />
+
+                            <!-- Brillo superior -->
+                            <Ellipse Width="76" Height="40" Canvas.Left="12" Canvas.Top="4"
+                                     Fill="{StaticResource LogoGlowBrush}" />
+
+                            <!-- Confeti -->
+                            <Rectangle Width="4" Height="8" Canvas.Left="8" Canvas.Top="40" Fill="#FFFFD93D"
+                                       RenderTransformOrigin="0.5,0.5">
+                                <Rectangle.RenderTransform>
+                                    <RotateTransform Angle="28" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle Width="3.5" Height="7" Canvas.Left="88" Canvas.Top="36" Fill="#FFFF6B6B"
+                                       RenderTransformOrigin="0.5,0.5">
+                                <Rectangle.RenderTransform>
+                                    <RotateTransform Angle="-32" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle Width="3.5" Height="7" Canvas.Left="10" Canvas.Top="64" Fill="#FF5CE1E6"
+                                       RenderTransformOrigin="0.5,0.5">
+                                <Rectangle.RenderTransform>
+                                    <RotateTransform Angle="-24" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle Width="4" Height="8" Canvas.Left="86" Canvas.Top="60" Fill="#FFA78BFA"
+                                       RenderTransformOrigin="0.5,0.5">
+                                <Rectangle.RenderTransform>
+                                    <RotateTransform Angle="34" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+
+                            <!-- Estrellas -->
+                            <Path Data="{StaticResource LogoStarGeometry}" Stretch="Fill"
+                                  Width="8" Height="8" Canvas.Left="36" Canvas.Top="2"
+                                  Fill="{StaticResource LogoGoldBrush}" />
+                            <Path Data="{StaticResource LogoStarGeometry}" Stretch="Fill"
+                                  Width="10.5" Height="10.5" Canvas.Left="44.8" Canvas.Top="0.5"
+                                  Fill="{StaticResource LogoGoldBrush}" />
+                            <Path Data="{StaticResource LogoStarGeometry}" Stretch="Fill"
+                                  Width="8" Height="8" Canvas.Left="56" Canvas.Top="2"
+                                  Fill="{StaticResource LogoGoldBrush}" />
+
+                            <!-- Banda de marquesina con PREMIO -->
+                            <Rectangle Width="68" Height="17" Canvas.Left="16" Canvas.Top="11.5"
+                                       RadiusX="5.5" RadiusY="5.5"
+                                       Fill="{StaticResource LogoGoldBrush}" />
+                            <Rectangle Width="64" Height="13" Canvas.Left="18" Canvas.Top="13.5"
+                                       RadiusX="4" RadiusY="4"
+                                       Fill="{StaticResource LogoMarqueeBrush}" />
+                            <Ellipse Width="2" Height="2" Canvas.Left="20" Canvas.Top="12"
+                                     Fill="{StaticResource LogoMarqueeBulbBrush}" />
+                            <Ellipse Width="2" Height="2" Canvas.Left="78" Canvas.Top="12"
+                                     Fill="{StaticResource LogoMarqueeBulbBrush}" />
+                            <Ellipse Width="2" Height="2" Canvas.Left="20" Canvas.Top="25.5"
+                                     Fill="{StaticResource LogoMarqueeBulbBrush}" />
+                            <Ellipse Width="2" Height="2" Canvas.Left="78" Canvas.Top="25.5"
+                                     Fill="{StaticResource LogoMarqueeBulbBrush}" />
+                            <TextBlock Canvas.Left="18" Canvas.Top="14" Width="64"
+                                       Text="PREMIO" TextAlignment="Center"
+                                       FontFamily="Segoe UI" FontSize="9.5" FontWeight="Black"
+                                       Foreground="{StaticResource LogoGoldBrush}" />
+
+                            <!-- Jaula / bombo -->
+                            <Ellipse Width="36" Height="36" Canvas.Left="32" Canvas.Top="32"
+                                     Stroke="{StaticResource LogoGoldBrush}" StrokeThickness="3.6" />
+                            <Ellipse Width="27" Height="27" Canvas.Left="36.5" Canvas.Top="36.5"
+                                     Stroke="{StaticResource LogoGoldStrokeBrush}" StrokeThickness="0.9" Opacity="0.7" />
+                            <Line X1="50" Y1="32" X2="50" Y2="68"
+                                  Stroke="{StaticResource LogoGoldStrokeBrush}" StrokeThickness="1.3" />
+                            <Line X1="32" Y1="50" X2="68" Y2="50"
+                                  Stroke="{StaticResource LogoGoldStrokeBrush}" StrokeThickness="1.3" />
+                            <Line X1="37.3" Y1="37.3" X2="62.7" Y2="62.7"
+                                  Stroke="{StaticResource LogoGoldStrokeBrush}" StrokeThickness="0.9" />
+                            <Line X1="62.7" Y1="37.3" X2="37.3" Y2="62.7"
+                                  Stroke="{StaticResource LogoGoldStrokeBrush}" StrokeThickness="0.9" />
+
+                            <!-- Bola con el número -->
+                            <Ellipse Width="20" Height="20" Canvas.Left="40" Canvas.Top="40"
+                                     Fill="{StaticResource LogoBallBrush}" />
+                            <Ellipse Width="11" Height="11" Canvas.Left="44.5" Canvas.Top="44.5"
+                                     Fill="{StaticResource LogoBallCoreBrush}" />
+                            <Ellipse Width="6" Height="3" Canvas.Left="42.5" Canvas.Top="42"
+                                     Fill="#B8FFFFFF" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-28" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <TextBlock Canvas.Left="40" Canvas.Top="46" Width="20"
+                                       Text="75" TextAlignment="Center"
+                                       FontFamily="Segoe UI" FontSize="7.2" FontWeight="Black"
+                                       Foreground="{StaticResource LogoBallNumberBrush}" />
+
+                            <!-- Rótulo BINGO (perfil rojo + relleno dorado) -->
+                            <TextBlock Canvas.Left="0" Canvas.Top="69.2" Width="100"
+                                       Text="BINGO" TextAlignment="Center"
+                                       FontFamily="Segoe UI" FontSize="17.6" FontWeight="Black"
+                                       Foreground="#FFC62828" />
+                            <TextBlock Canvas.Left="0" Canvas.Top="70" Width="100"
+                                       Text="BINGO" TextAlignment="Center"
+                                       FontFamily="Segoe UI" FontSize="15.5" FontWeight="Black"
+                                       Foreground="{StaticResource LogoGoldBrush}">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="#FF9E1B1B" BlurRadius="2" ShadowDepth="0.9"
+                                                      Direction="270" Opacity="0.9" />
+                                </TextBlock.Effect>
+                            </TextBlock>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

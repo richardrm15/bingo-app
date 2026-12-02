@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Convenciones compartidas por todos los proyectos de la solución.
+    Se aplican automáticamente a cualquier .csproj que esté por debajo de esta carpeta.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- Los avisos del compilador deben resolverse, no silenciarse. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

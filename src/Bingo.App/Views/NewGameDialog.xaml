@@ -1,0 +1,70 @@
+<Window x:Class="Bingo.App.Views.NewGameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nueva partida · elegir figura"
+        Width="580" Height="600"
+        MinWidth="480" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource WindowBackgroundBrush}"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        ShowInTaskbar="False">
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="¿Qué figura se va a jugar?"
+                       FontSize="22" FontWeight="Bold"
+                       Foreground="{StaticResource PrimaryTextBrush}" />
+            <TextBlock Text="Selecciona la figura de esta partida. Puedes cambiarla cuando quieras con «Nueva partida»."
+                       Margin="0,6,0,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource MutedTextBrush}" />
+        </StackPanel>
+
+        <ListBox x:Name="FigureList"
+                 Grid.Row="1"
+                 Margin="0,18"
+                 Style="{StaticResource FigureListBoxStyle}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Ejemplo visual de la figura: una sola forma, aunque la figura admita varias -->
+                        <Border Width="76" Height="76" Background="{StaticResource CellBackgroundBrush}" CornerRadius="6" Padding="4">
+                            <ContentControl Content="{Binding ExamplePattern}"
+                                            ContentTemplate="{StaticResource FigurePatternTemplate}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                            <TextBlock Text="{Binding Description}"
+                                       Margin="0,3,0,0" TextWrapping="Wrap"
+                                       Foreground="{StaticResource MutedTextBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancelar"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    IsCancel="True"
+                    Click="OnCancelClick" />
+            <Button Content="Empezar partida"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Margin="10,0,0,0"
+                    IsDefault="True"
+                    Click="OnAcceptClick" />
+        </StackPanel>
+    </Grid>
+</Window>
