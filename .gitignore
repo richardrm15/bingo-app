@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 
 # Ejecutable publicado
 /publish/
+
+# Clon local del propio repositorio (no versionar)
+/bingo-app/
