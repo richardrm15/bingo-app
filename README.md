@@ -1,5 +1,8 @@
 # Bingo 75 · Tablero de control
 
+> **Descargar:** [última versión](https://github.com/richardrm15/bingo-app/releases/latest) →
+> `Bingo.App.exe` (Windows x64, un único archivo, no necesita instalar .NET).
+
 Aplicación de escritorio **WPF (.NET 10)** para registrar a mano los números que van
 saliendo en una partida de bingo de 75 números (sin tómbola).
 
