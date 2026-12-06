@@ -1,39 +1,34 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using Bingo.App;
 using Bingo.App.ViewModels;
 using Bingo.App.Views;
-using Bingo.Core;
 
 namespace Bingo.Core.Tests;
 
 /// <summary>
 /// Prueba de humo de la interfaz: carga App.xaml (con los estilos) y MainWindow.xaml en un
 /// hilo STA, comprueba que el tablero genera sus 80 casillas, que el clic está cableado, que
-/// la figura se muestra con un único patrón y que cambiar de figura no mueve el diseño.
-/// No abre ninguna ventana.
+/// el panel derecho muestra únicamente el último número a toda altura y que no existen
+/// referencias a figuras ni al número anterior. No abre ninguna ventana.
 /// </summary>
 public sealed class WindowSmokeTests
 {
     private static readonly Size ContentSize = new(1244, 750);
 
     [Fact]
-    public void MainWindow_LoadsXamlRendersBoardAndKeepsLayoutStable()
+    public void MainWindow_LoadsXamlAndRendersBoardAndLastNumber()
     {
         Exception? failure = null;
         var cellButtons = -1;
         var renderedCells = -1;
         var clickRegisteredNumber = -1;
-        var patternPreviews = -1;
-        var galleryPreviews = -1;
-        var figureCardHeightWithManyForms = -1d;
-        var figureCardHeightWithOneForm = -1d;
-        var dialogShowsGallery = true;
-        var dialogExamplePreviews = -1;
-        var lastRingVisibility = Visibility.Collapsed;
-        var otherRingVisibility = Visibility.Visible;
+        var lastNumberCardHeight = -1d;
+        var hasPreviousNumberCaption = true;
+        var hasFigureCaption = true;
+        var lastHighlightVisibility = Visibility.Collapsed;
+        var otherHighlightVisibility = Visibility.Visible;
         var initialWindowState = WindowState.Normal;
         var fullScreenStyle = WindowStyle.SingleBorderWindow;
         var restoredStyle = WindowStyle.None;
@@ -50,7 +45,7 @@ public sealed class WindowSmokeTests
                 var application = new Bingo.App.App();
                 application.InitializeComponent();
 
-                var dialogs = new FakeDialogService { FigureToReturn = FigureCatalog.Default };
+                var dialogs = new FakeDialogService();
                 var viewModel = new MainViewModel(dialogs);
                 var window = new MainWindow(viewModel)
                 {
@@ -69,10 +64,17 @@ public sealed class WindowSmokeTests
                 labelWhenRestored = fullScreenLabel?.Text;
 
                 var content = (FrameworkElement)window.Content;
-                var figureCard = (FrameworkElement)window.FindName("FigureCard");
+                var lastNumberCard = (FrameworkElement)window.FindName("LastNumberCard");
                 window.Content = null;
                 content.DataContext = viewModel; // al desacoplar del Window se pierde la herencia
                 Layout(content);
+
+                lastNumberCardHeight = lastNumberCard.ActualHeight;
+                var textBlocks = FindDescendants<TextBlock>(content);
+                hasPreviousNumberCaption = textBlocks
+                    .Any(textBlock => string.Equals(textBlock.Text, "NÚMERO ANTERIOR", StringComparison.Ordinal));
+                hasFigureCaption = textBlocks
+                    .Any(textBlock => textBlock.Text.Contains("FIGURA", StringComparison.OrdinalIgnoreCase));
 
                 var itemsControls = FindDescendants<ItemsControl>(content);
                 cellButtons = itemsControls.Count == 0 ? -1 : itemsControls.Max(itemsControl => itemsControl.Items.Count);
@@ -82,11 +84,6 @@ public sealed class WindowSmokeTests
                 {
                     return;
                 }
-
-                // La figura se muestra con un único patrón de ejemplo; ya no hay galería.
-                patternPreviews = itemsControls.Count(itemsControl => itemsControl.Items.Count == 25);
-                galleryPreviews = itemsControls.Count(itemsControl => itemsControl.Items.Count == 12);
-                figureCardHeightWithManyForms = figureCard.ActualHeight;
 
                 var cellButtonList = FindDescendants<Button>(board);
                 renderedCells = cellButtonList.Count;
@@ -101,29 +98,10 @@ public sealed class WindowSmokeTests
                     clickRegisteredNumber = viewModel.LastNumber ?? -1;
                 }
 
-                // El número recién cantado debe mostrar el aro; los demás, no.
+                // El número recién cantado debe mostrar el realce; los demás, no.
                 content.UpdateLayout();
-                lastRingVisibility = RingVisibility(cellButtonList, 47);
-                otherRingVisibility = RingVisibility(cellButtonList, 46);
-
-                // Cambiar a una figura de un solo patrón no debe mover nada.
-                dialogs.ConfirmResult = true;
-                dialogs.FigureToReturn = FigureCatalog.FindByKey("cruz");
-                viewModel.NewGameCommand.Execute(null);
-                Layout(content);
-                figureCardHeightWithOneForm = figureCard.ActualHeight;
-
-                // El diálogo de selección muestra un único ejemplo por figura.
-                var dialog = new NewGameDialog(FigureCatalog.All, FigureCatalog.Default);
-                var dialogContent = (FrameworkElement)dialog.Content;
-                dialog.Content = null;
-                dialogContent.Measure(new Size(540, 560));
-                dialogContent.Arrange(new Rect(0, 0, 540, 560));
-                dialogContent.UpdateLayout();
-
-                var dialogItems = FindDescendants<ItemsControl>(dialogContent);
-                dialogShowsGallery = dialogItems.Any(itemsControl => itemsControl.Items.Count == 12);
-                dialogExamplePreviews = dialogItems.Count(itemsControl => itemsControl.Items.Count == 25);
+                lastHighlightVisibility = HighlightVisibility(cellButtonList, 47);
+                otherHighlightVisibility = HighlightVisibility(cellButtonList, 46);
 
                 // El diálogo de confirmación comparte la estética y tiene dos botones.
                 var confirm = new ConfirmDialog("¿Nueva partida?", "Se van a borrar 3 números cantados.", "Sí, borrar");
@@ -150,14 +128,11 @@ public sealed class WindowSmokeTests
         Assert.Equal(80, cellButtons);
         Assert.Equal(80, renderedCells);
         Assert.Equal(47, clickRegisteredNumber);
-        Assert.Equal(1, patternPreviews);
-        Assert.Equal(0, galleryPreviews);
-        Assert.True(figureCardHeightWithManyForms > 100, "La tarjeta de la figura no se midió.");
-        Assert.Equal(figureCardHeightWithManyForms, figureCardHeightWithOneForm, 3);
-        Assert.False(dialogShowsGallery);
-        Assert.True(dialogExamplePreviews > 0, "El diálogo no dibujó ninguna miniatura de ejemplo.");
-        Assert.Equal(Visibility.Visible, lastRingVisibility);
-        Assert.Equal(Visibility.Collapsed, otherRingVisibility);
+        Assert.True(lastNumberCardHeight > 500, "La tarjeta del último número debe ocupar todo el alto del panel derecho.");
+        Assert.False(hasPreviousNumberCaption, "El penúltimo número ya no debe mostrarse en el panel derecho.");
+        Assert.False(hasFigureCaption, "Las figuras de juego ya no deben mostrarse en la ventana.");
+        Assert.Equal(Visibility.Visible, lastHighlightVisibility);
+        Assert.Equal(Visibility.Collapsed, otherHighlightVisibility);
         Assert.Equal(WindowState.Maximized, initialWindowState);
         Assert.Equal(WindowStyle.None, fullScreenStyle);
         Assert.Equal(WindowStyle.SingleBorderWindow, restoredStyle);
@@ -175,11 +150,11 @@ public sealed class WindowSmokeTests
         element.UpdateLayout();
     }
 
-    /// <summary>Lee la visibilidad del aro de «último número» en la plantilla de una casilla.</summary>
-    private static Visibility RingVisibility(List<Button> buttons, int number)
+    /// <summary>Lee la visibilidad del realce de «último número» en la plantilla de una casilla.</summary>
+    private static Visibility HighlightVisibility(List<Button> buttons, int number)
     {
         var button = buttons.FirstOrDefault(candidate => candidate.DataContext is NumberCellViewModel cell && cell.Value == number);
-        return button?.Template?.FindName("LastRing", button) is Ellipse ring ? ring.Visibility : Visibility.Visible;
+        return button?.Template?.FindName("LastHighlight", button) is Border highlight ? highlight.Visibility : Visibility.Visible;
     }
 
     private static List<T> FindDescendants<T>(DependencyObject root)

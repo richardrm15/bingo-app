@@ -8,16 +8,14 @@ saliendo en una partida de bingo de 75 números (sin tómbola).
 
 ## Qué hace
 
-- **Tablero 8 × 10** con los 75 números dibujados como **bolas de bingo**: apagadas mientras el
-  número no sale y verdes con el número oscuro cuando se cantan. Las 5 casillas sobrantes
-  quedan vacías.
-- **El número más reciente** lleva un aro blanco sobre la bola; el orden en que salió cada bola
-  aparece en su tooltip («Número 47 · salió en la posición 5»).
-- Panel derecho con los **dos últimos números en grande** y la **figura en juego**: siempre un
-  **patrón de ejemplo** 5 × 5 (para «5 en línea», la diagonal), el nombre y una descripción.
-- Botón **«Nueva partida»**: pregunta **sí/no** antes de borrar el tablero y después
-  pregunta **qué figura** se va a jugar. Si se cancela cualquiera de los dos pasos,
-  el tablero **no se modifica**.
+- **Tablero 8 × 10** con los 75 números a tamaño máximo en casillas limpias (sin adornos
+  circulares): claras mientras el número no sale y verdes con el número blanco cuando se cantan.
+  Las 5 casillas sobrantes quedan vacías.
+- **El número más reciente** se resalta en verde oscuro con borde brillante; el orden en que salió
+  cada número aparece en su tooltip («Número 47 · salió en la posición 5»).
+- Panel derecho amplio dedicado al **último número cantado** a tamaño máximo.
+- Botón **«Nueva partida»**: pregunta **sí/no** antes de borrar el tablero cuando ya hay
+  números cantados. Si se cancela, el tablero **no se modifica**.
 - Botón **«Deshacer»** para quitar el último número cantado.
 - **Arranca maximizada** y el botón **«Pantalla completa»** (o `F11`) oculta la barra de título y
   la barra de tareas; `Esc` o el mismo botón vuelven al estado anterior.
@@ -25,8 +23,8 @@ saliendo en una partida de bingo de 75 números (sin tómbola).
 
 ### Cómo registrar un número
 
-Haz **clic en la bola** del número que va saliendo. La bola se enciende en verde, el número
-aparece en los recuadros de «último / anterior» y el contador avanza.
+Haz **clic en la casilla** del número que va saliendo. La casilla se marca en verde, el número
+aparece a tamaño máximo en el panel de «último número cantado» y el contador avanza.
 
 Si el número ya había salido, la barra de estado lo avisa y el tablero no cambia.
 
@@ -38,35 +36,6 @@ Si el número ya había salido, la barra de estado lo avisa y el tablero no camb
 | `Ctrl + N` | Nueva partida |
 | `F11` | Entrar o salir de pantalla completa |
 | `Esc` | Salir de pantalla completa |
-
-## Figuras disponibles
-
-| Figura | Formas de ganar |
-|---|---|
-| **Línea · 5 en línea** (por defecto) | **12**: 5 filas + 5 columnas + 2 diagonales |
-| Equis (X) | 1 |
-| Cruz (+) | 1 |
-| Cuatro esquinas | 1 |
-| Marco | 1 |
-| Letra T · Letra H · Letra L | 1 cada una |
-| Cartón lleno | 1 |
-
-Cuando la figura admite varias formas (el caso de «5 en línea»), el panel derecho muestra su
-**patrón de ejemplo —una diagonal—** con el rótulo «cualquiera de las 12 formas»: gana la
-primera línea que se complete, sea fila, columna o diagonal. La caja de la figura tiene tamaño
-y altura fijos, así que **cambiar de figura no mueve nada** del diseño.
-
-Las figuras se definen en `src/Bingo.Core/FigureCatalog.cs`:
-
-- Un patrón se dibuja con texto (`#` = casilla marcada, `.` = casilla libre) y 5 filas de 5:
-  `BingoFigure.Create("cruz", "Cruz (+)", "descripción", "..#..", "..#..", "#####", "..#..", "..#..")`.
-- Para figuras con varias formas se usa `BingoFigure.CreateFromPatterns(...)` con una lista de
-  `BingoPattern`; las 12 líneas se generan en bucle, no a mano. El último argumento opcional
-  indica el patrón de ejemplo que se muestra como miniatura.
-
-La vista es igual para todas las figuras: se dibuja `ExamplePattern` en una caja fija de
-188 px de alto, y el nombre y la descripción ocupan una altura reservada (dos líneas), de modo
-que la posición del resto de elementos se mantiene constante.
 
 ## Generar el ejecutable
 
@@ -111,24 +80,6 @@ Si cambias el dibujo de `Logo.xaml`, el icono `.ico` hay que regenerarlo con la 
 (renderizar el `ContentControl` con `RenderTargetBitmap` a cada tamaño y empaquetar los PNG
 en el contenedor ICO).
 
-## Bolas de bingo (gráficos)
-
-Las bolas son **vectoriales** (`BallBrush` y `BallIdleBrush` en `src/Bingo.App/Resources/Styles.xaml`).
-Se pintan con `DrawingBrush`, así que **no tienen fondo** (solo se dibuja el círculo), se
-superponen a cualquier color y escalan sin pixelarse. La misma bola se usa en el tablero y en
-los dos recuadros grandes de la derecha.
-
-¿Prefieres usar tu propia imagen? Guarda el PNG **con transparencia** en
-`src/Bingo.App/Assets/ball.png` y cambia los dos `DrawingBrush` por:
-
-```xml
-<ImageBrush x:Key="BallBrush" ImageSource="Assets/ball.png" Stretch="Uniform" />
-<ImageBrush x:Key="BallIdleBrush" ImageSource="Assets/ball.png" Stretch="Uniform" Opacity="0.35" />
-```
-
-El resto de la interfaz no se toca. Eso sí: el PNG debe ser **la bola sin número**, porque la
-aplicación pinta el número encima (la imagen de referencia traía el «90» incrustado).
-
 ## Requisitos
 
 - SDK de .NET 10 (`dotnet --version` ≥ 10).
@@ -157,10 +108,7 @@ Bingo.slnx
 Directory.Build.props              Convenciones compartidas (Nullable, ImplicitUsings, ...)
 src/
   Bingo.Core/                      Dominio sin dependencias de UI (testeable al 100 %)
-    BingoGame.cs                   Estado de la partida: números, orden, figura, deshacer
-    BingoFigure.cs                 Figura: nombre, descripción y patrones válidos (1 o varios)
-    BingoPattern.cs                Patrón 5 × 5 de un cartón (# / .) con su etiqueta
-    FigureCatalog.cs               Catálogo de figuras (incluye el generador de las 12 líneas)
+    BingoGame.cs                   Estado de la partida: números, orden, deshacer
     DrawResult.cs                  Ok / AlreadyDrawn / OutOfRange
   Bingo.App/                       WPF + MVVM
     App.xaml(.cs)                  Raíz de composición + recursos de la aplicación
@@ -168,8 +116,8 @@ src/
     ViewModels/MainViewModel.cs    Estado enlazable + comandos
     ViewModels/NumberCellViewModel.cs
     Services/IDialogService.cs     Abstracción de diálogos (testeable)
-    Services/DialogService.cs      Implementación con MessageBox/ventana modal
-    Views/NewGameDialog.xaml(.cs)  Selección de figura
+    Services/DialogService.cs      Implementación con ventana modal
+    Views/ConfirmDialog.xaml(.cs)  Confirmación de borrado
     Resources/Styles.xaml          Paleta, estilos y plantillas (tema claro, acento verde)
 tests/
   Bingo.Core.Tests/                xUnit: dominio, ViewModel y humo de la ventana
@@ -186,7 +134,7 @@ tests/
   visuales (bola cantada, última cantada, casilla no usada) se resuelven con `DataTrigger`
   en `Styles.xaml`.
 - **Diálogos detrás de `IDialogService`**: el ViewModel se prueba con un doble, sin abrir
-  ventanas. Los diálogos son ventanas WPF propias (`NewGameDialog`, `ConfirmDialog`) con la
+  ventanas. La confirmación usa una ventana WPF propia (`ConfirmDialog`) con la
   misma estética que el resto de la app: no se usa el `MessageBox` del sistema.
 - **Estilos centralizados** en `Resources/Styles.xaml`: cambiar el tema es editar la
   paleta del inicio del archivo.

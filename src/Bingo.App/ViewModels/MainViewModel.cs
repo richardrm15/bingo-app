@@ -15,7 +15,7 @@ namespace Bingo.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     /// <summary>Cantidad de últimos números que se muestran en grande.</summary>
-    public const int HighlightedNumberCount = 2;
+    public const int HighlightedNumberCount = 1;
 
     private readonly IDialogService _dialogService;
     private BingoGame _game;
@@ -26,9 +26,9 @@ public sealed partial class MainViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(dialogService);
 
         _dialogService = dialogService;
-        _game = new BingoGame(FigureCatalog.Default);
+        _game = new BingoGame();
         Cells = BuildBoardCells();
-        StatusMessage = "Haz clic en la bola del número que va saliendo.";
+        StatusMessage = "Haz clic en el número que va saliendo.";
         RefreshBoard();
     }
 
@@ -44,46 +44,14 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(LastNumberText))]
     private int? _lastNumber;
 
-    /// <summary>Número cantado justo antes del último.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PreviousNumberText))]
-    private int? _previousNumber;
-
     /// <summary>Último número listo para mostrar (dos dígitos o guion).</summary>
     public string LastNumberText => FormatNumber(LastNumber);
-
-    /// <summary>Penúltimo número listo para mostrar.</summary>
-    public string PreviousNumberText => FormatNumber(PreviousNumber);
-
-    /// <summary>Figura que se está jugando.</summary>
-    public BingoFigure CurrentFigure => _game.Figure;
-
-    /// <summary>Nombre de la figura en juego.</summary>
-    public string FigureName => _game.Figure.Name;
-
-    /// <summary>Descripción de la figura en juego.</summary>
-    public string FigureDescription => _game.Figure.Description;
-
-    /// <summary>
-    /// Aclaración de cuántas formas válidas tiene la figura. Queda vacía cuando solo
-    /// hay una, para no repetir información.
-    /// </summary>
-    public string FigureFormsCaption => _game.Figure.IsSinglePattern
-        ? string.Empty
-        : $"· cualquiera de las {_game.Figure.Patterns.Count} formas";
 
     /// <summary>Progreso de la partida, por ejemplo <c>12 / 75</c>.</summary>
     public string CounterText => $"{_game.DrawnCount} / {BingoGame.NumberCount}";
 
     /// <summary>Indica si hay números que se puedan deshacer.</summary>
     public bool HasDrawnNumbers => _game.DrawnCount > 0;
-
-    /// <summary>
-    /// Pregunta la figura al arrancar y deja la partida lista. Se invoca una sola
-    /// vez desde el arranque de la aplicación.
-    /// </summary>
-    public void StartFirstGame() =>
-        StartNewGame(_dialogService.RequestFigure(FigureCatalog.Default) ?? FigureCatalog.Default);
 
     /// <summary>Registra el número de la casilla en la que se hizo clic.</summary>
     [RelayCommand]
@@ -116,7 +84,7 @@ public sealed partial class MainViewModel : ObservableObject
         StatusMessage = $"Se deshizo el número {number}.";
     }
 
-    /// <summary>Crea una partida nueva (confirma el borrado y pregunta la figura).</summary>
+    /// <summary>Crea una partida nueva (confirma el borrado si ya hay números cantados).</summary>
     [RelayCommand]
     private void NewGame()
     {
@@ -124,35 +92,17 @@ public sealed partial class MainViewModel : ObservableObject
             !_dialogService.Confirm(
                 "¿Nueva partida?",
                 _game.DrawnCount == 1
-                    ? "Se va a borrar 1 número cantado. Después podrás elegir la figura."
-                    : $"Se van a borrar {_game.DrawnCount} números cantados. Después podrás elegir la figura.",
+                    ? "Se va a borrar 1 número cantado."
+                    : $"Se van a borrar {_game.DrawnCount} números cantados.",
                 "Sí, borrar"))
         {
             StatusMessage = "Se canceló la nueva partida: el tablero no se modificó.";
             return;
         }
 
-        var figure = _dialogService.RequestFigure(_game.Figure);
-        if (figure is null)
-        {
-            StatusMessage = "Se canceló la nueva partida: el tablero no se modificó.";
-            return;
-        }
-
-        StartNewGame(figure);
-    }
-
-    private void StartNewGame(BingoFigure figure)
-    {
-        _game.Reset(figure);
+        _game.Reset();
         RefreshBoard();
-
-        OnPropertyChanged(nameof(CurrentFigure));
-        OnPropertyChanged(nameof(FigureName));
-        OnPropertyChanged(nameof(FigureDescription));
-        OnPropertyChanged(nameof(FigureFormsCaption));
-
-        StatusMessage = $"Nueva partida creada. Figura en juego: {figure.Name}.";
+        StatusMessage = "Nueva partida creada.";
     }
 
     private void DrawNumber(int number)
@@ -209,7 +159,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         LastNumber = last;
-        PreviousNumber = recent.Count > 1 ? recent[1] : null;
 
         OnPropertyChanged(nameof(CounterText));
         OnPropertyChanged(nameof(HasDrawnNumbers));

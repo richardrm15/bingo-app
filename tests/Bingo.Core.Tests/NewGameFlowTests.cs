@@ -1,54 +1,26 @@
 using Bingo.App.ViewModels;
-using Bingo.Core;
 
 namespace Bingo.Core.Tests;
 
 /// <summary>
-/// Pruebas del flujo «Nueva partida»: confirmación del borrado y selección de figura.
+/// Pruebas del flujo «Nueva partida»: confirmación del borrado y reinicio del tablero.
 /// </summary>
 public sealed class NewGameFlowTests
 {
-    private static (MainViewModel ViewModel, FakeDialogService Dialogs) CreateStartedViewModel()
+    private static (MainViewModel ViewModel, FakeDialogService Dialogs) CreateViewModel()
     {
-        var dialogs = new FakeDialogService { FigureToReturn = FigureCatalog.Default };
-        var viewModel = new MainViewModel(dialogs);
-        viewModel.StartFirstGame();
-        return (viewModel, dialogs);
+        var dialogs = new FakeDialogService();
+        return (new MainViewModel(dialogs), dialogs);
     }
 
-    /// <summary>Simula el clic en la bola del número indicado.</summary>
+    /// <summary>Simula el clic en la casilla del número indicado.</summary>
     private static void Mark(MainViewModel viewModel, int number) =>
         viewModel.MarkCellCommand.Execute(viewModel.Cells.Single(cell => cell.Value == number));
 
     [Fact]
-    public void StartFirstGame_AsksForFigureAndAppliesIt()
-    {
-        var dialogs = new FakeDialogService { FigureToReturn = FigureCatalog.FindByKey("cruz") };
-        var viewModel = new MainViewModel(dialogs);
-
-        viewModel.StartFirstGame();
-
-        Assert.Equal(1, dialogs.RequestFigureCalls);
-        Assert.Equal("Cruz (+)", viewModel.FigureName);
-        Assert.Same(FigureCatalog.FindByKey("cruz"), viewModel.CurrentFigure);
-        Assert.Contains("Nueva partida creada", viewModel.StatusMessage);
-    }
-
-    [Fact]
-    public void StartFirstGame_UsesDefaultFigureWhenCancelled()
-    {
-        var dialogs = new FakeDialogService { FigureToReturn = null };
-        var viewModel = new MainViewModel(dialogs);
-
-        viewModel.StartFirstGame();
-
-        Assert.Equal(FigureCatalog.Default, viewModel.CurrentFigure);
-    }
-
-    [Fact]
     public void NewGame_WithDrawnNumbers_AsksForConfirmation()
     {
-        var (viewModel, dialogs) = CreateStartedViewModel();
+        var (viewModel, dialogs) = CreateViewModel();
         Mark(viewModel, 10);
 
         viewModel.NewGameCommand.Execute(null);
@@ -59,17 +31,18 @@ public sealed class NewGameFlowTests
     [Fact]
     public void NewGame_OnEmptyBoard_DoesNotAskForConfirmation()
     {
-        var (viewModel, dialogs) = CreateStartedViewModel();
+        var (viewModel, dialogs) = CreateViewModel();
 
         viewModel.NewGameCommand.Execute(null);
 
         Assert.Equal(0, dialogs.ConfirmCalls);
+        Assert.Contains("Nueva partida", viewModel.StatusMessage);
     }
 
     [Fact]
     public void NewGame_WhenConfirmationIsDeclined_KeepsBoardUntouched()
     {
-        var (viewModel, dialogs) = CreateStartedViewModel();
+        var (viewModel, dialogs) = CreateViewModel();
         Mark(viewModel, 10);
         dialogs.ConfirmResult = false;
 
@@ -77,52 +50,23 @@ public sealed class NewGameFlowTests
 
         Assert.True(viewModel.HasDrawnNumbers);
         Assert.Equal(10, viewModel.LastNumber);
-        Assert.Equal(1, dialogs.RequestFigureCalls);
         Assert.Contains("no se modificó", viewModel.StatusMessage);
     }
 
     [Fact]
-    public void NewGame_WhenFigureDialogIsCancelled_KeepsBoardUntouched()
+    public void NewGame_WhenConfirmed_ClearsBoard()
     {
-        var (viewModel, dialogs) = CreateStartedViewModel();
-        Mark(viewModel, 10);
-        dialogs.FigureToReturn = null;
-
-        viewModel.NewGameCommand.Execute(null);
-
-        Assert.True(viewModel.HasDrawnNumbers);
-        Assert.Contains("no se modificó", viewModel.StatusMessage);
-    }
-
-    [Fact]
-    public void NewGame_WhenConfirmed_ClearsBoardAndChangesFigure()
-    {
-        var (viewModel, dialogs) = CreateStartedViewModel();
+        var (viewModel, dialogs) = CreateViewModel();
         Mark(viewModel, 10);
         Mark(viewModel, 11);
-
         dialogs.ConfirmResult = true;
-        dialogs.FigureToReturn = FigureCatalog.FindByKey("letra-h");
 
         viewModel.NewGameCommand.Execute(null);
 
         Assert.False(viewModel.HasDrawnNumbers);
         Assert.Equal("0 / 75", viewModel.CounterText);
         Assert.Null(viewModel.LastNumber);
-        Assert.Null(viewModel.PreviousNumber);
         Assert.All(viewModel.Cells, cell => Assert.False(cell.IsDrawn));
-        Assert.Equal("Letra H", viewModel.FigureName);
-        Assert.Contains("Letra H", viewModel.StatusMessage);
-    }
-
-    [Fact]
-    public void NewGame_OffersCurrentFigureAsPreselection()
-    {
-        var (viewModel, dialogs) = CreateStartedViewModel();
-        var current = viewModel.CurrentFigure;
-
-        viewModel.NewGameCommand.Execute(null);
-
-        Assert.Same(current, dialogs.LastRequestedCurrentFigure);
+        Assert.Contains("Nueva partida", viewModel.StatusMessage);
     }
 }

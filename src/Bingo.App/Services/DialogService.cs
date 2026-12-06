@@ -1,13 +1,12 @@
 using System.Windows;
 using Bingo.App.Views;
-using Bingo.Core;
 
 namespace Bingo.App.Services;
 
 /// <summary>
 /// Implementación real de <see cref="IDialogService"/> basada en WPF.
-/// Es el único punto de la aplicación que conoce <see cref="MessageBox"/> y
-/// las ventanas modales, lo que mantiene los ViewModels libres de UI.
+/// Es el único punto de la aplicación que conoce las ventanas modales,
+/// lo que mantiene los ViewModels libres de UI.
 /// </summary>
 public sealed class DialogService : IDialogService
 {
@@ -22,20 +21,5 @@ public sealed class DialogService : IDialogService
         }
 
         return dialog.ShowDialog() == true;
-    }
-
-    /// <inheritdoc />
-    public BingoFigure? RequestFigure(BingoFigure current)
-    {
-        ArgumentNullException.ThrowIfNull(current);
-
-        var dialog = new NewGameDialog(FigureCatalog.All, current);
-        var owner = Application.Current?.MainWindow;
-        if (owner is not null && !ReferenceEquals(owner, dialog))
-        {
-            dialog.Owner = owner;
-        }
-
-        return dialog.ShowDialog() == true ? dialog.SelectedFigure : null;
     }
 }

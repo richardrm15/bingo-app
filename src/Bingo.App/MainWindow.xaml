@@ -40,16 +40,6 @@
                            Foreground="{StaticResource AccentBrush}" />
                 <TextBlock Text="75" FontSize="30" FontWeight="Black" Margin="8,0,0,0"
                            Foreground="{StaticResource PrimaryTextBrush}" />
-                <Border Background="{StaticResource CardBackgroundBrush}"
-                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                        CornerRadius="16" Padding="12,5" Margin="18,0,0,0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Figura:" VerticalAlignment="Center"
-                                   Foreground="{StaticResource MutedTextBrush}" />
-                        <TextBlock Text="{Binding FigureName}" Margin="6,0,0,0" VerticalAlignment="Center"
-                                   FontWeight="SemiBold" Foreground="{StaticResource AccentBrightBrush}" />
-                    </StackPanel>
-                </Border>
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -73,21 +63,21 @@
                         Style="{StaticResource AccentButtonStyle}"
                         Margin="10,0,0,0"
                         Command="{Binding NewGameCommand}"
-                        ToolTip="Borrar el tablero y elegir una figura nueva (Ctrl+N)" />
+                        ToolTip="Borrar el tablero y empezar una partida nueva (Ctrl+N)" />
             </StackPanel>
         </Grid>
 
         <!-- ================= Cuerpo ================= -->
         <Grid Grid.Row="1" Margin="0,16,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="380" />
+                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
 
             <!-- Tablero de 75 números -->
-            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="12">
                 <DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="2,0,2,10">
+                    <Grid DockPanel.Dock="Top" Margin="2,0,2,8">
                         <TextBlock Text="Tablero de números" FontSize="15" FontWeight="SemiBold"
                                    Foreground="{StaticResource PrimaryTextBrush}" />
                         <TextBlock Text="{Binding CounterText}" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -114,135 +104,41 @@
                 </DockPanel>
             </Border>
 
-            <!-- ================= Panel derecho ================= -->
-            <Grid Grid.Column="1" Margin="16,0,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="2*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <!-- ================= Panel derecho: último número cantado ================= -->
+            <Border x:Name="LastNumberCard" Grid.Column="1" Margin="16,0,0,0"
+                    Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                <!-- Últimos números: las dos bolas se reparten todo el alto disponible -->
-                <Border Grid.Row="0" Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="2*" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="ÚLTIMO NÚMERO CANTADO"
+                               Style="{StaticResource PanelCaptionStyle}" />
 
-                        <TextBlock Grid.Row="0" Text="ÚLTIMOS NÚMEROS CANTADOS"
-                                   Style="{StaticResource PanelCaptionStyle}" />
-
-                        <Border Grid.Row="1" Style="{StaticResource LastNumberCardStyle}">
-                            <Viewbox Stretch="Uniform">
-                                <Grid Width="100" Height="100">
-                                    <Rectangle>
-                                        <Rectangle.Style>
-                                            <Style TargetType="Rectangle">
-                                                <Setter Property="Fill" Value="{StaticResource BallBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding LastNumber}" Value="{x:Null}">
-                                                        <Setter Property="Fill" Value="{StaticResource BallIdleBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Rectangle.Style>
-                                    </Rectangle>
-                                    <TextBlock Text="{Binding LastNumberText}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               FontSize="38" FontWeight="Black">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{StaticResource CellDrawnForegroundBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding LastNumber}" Value="{x:Null}">
-                                                        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                            </Viewbox>
-                        </Border>
-
-                        <TextBlock Grid.Row="2" Text="NÚMERO ANTERIOR"
-                                   Style="{StaticResource PanelCaptionStyle}" Margin="0,10,0,8" />
-
-                        <Border Grid.Row="3" Style="{StaticResource PreviousNumberCardStyle}">
-                            <Viewbox Stretch="Uniform">
-                                <Grid Width="100" Height="100">
-                                    <Rectangle>
-                                        <Rectangle.Style>
-                                            <Style TargetType="Rectangle">
-                                                <Setter Property="Fill" Value="{StaticResource BallBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding PreviousNumber}" Value="{x:Null}">
-                                                        <Setter Property="Fill" Value="{StaticResource BallIdleBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Rectangle.Style>
-                                    </Rectangle>
-                                    <TextBlock Text="{Binding PreviousNumberText}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               FontSize="38" FontWeight="Black">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{StaticResource CellDrawnForegroundBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding PreviousNumber}" Value="{x:Null}">
-                                                        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                            </Viewbox>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <!-- Figura en juego -->
-                <Border x:Name="FigureCard" Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,16,0,0">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="FIGURA EN JUEGO"
-                                       Style="{StaticResource PanelCaptionStyle}"
-                                       Margin="0" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding FigureFormsCaption}"
-                                       Margin="6,0,0,0" FontSize="11" FontWeight="Bold"
-                                       VerticalAlignment="Center"
-                                       Foreground="{StaticResource AccentBrush}" />
-                        </StackPanel>
-
-                        <!-- Una única caja de tamaño fijo: la figura se muestra siempre con su
-                             patrón de ejemplo (para «5 en línea», la diagonal) y la posición
-                             del resto de elementos no cambia al cambiar de figura. -->
-                        <Border Background="{StaticResource CellBackgroundBrush}" CornerRadius="12"
-                                Height="188" Padding="10" HorizontalAlignment="Stretch">
-                            <ContentControl Content="{Binding CurrentFigure.ExamplePattern}"
-                                            ContentTemplate="{StaticResource FigurePatternTemplate}"
-                                            Width="168" Height="168"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-
-                        <!-- Altura fija (dos líneas) para que la tarjeta no cambie de tamaño
-                             según lo larga que sea la descripción de cada figura. -->
-                        <TextBlock Text="{Binding FigureName}"
-                                   Margin="0,12,0,0" TextAlignment="Center"
-                                   FontSize="17" FontWeight="SemiBold"
-                                   Foreground="{StaticResource AccentBrightBrush}" />
-
-                        <TextBlock Text="{Binding FigureDescription}"
-                                   Height="34" Margin="0,6,0,0"
-                                   TextAlignment="Center" TextWrapping="Wrap"
-                                   FontSize="12.5" Foreground="{StaticResource MutedTextBrush}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
+                    <Border Grid.Row="1" Style="{StaticResource LastNumberCardStyle}">
+                        <Viewbox Stretch="Uniform">
+                            <Grid Width="122" Height="82">
+                                <TextBlock Text="{Binding LastNumberText}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           FontSize="98" FontWeight="Black"
+                                           Margin="0,-6,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource CellDrawnForegroundBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LastNumber}" Value="{x:Null}">
+                                                    <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Viewbox>
+                    </Border>
+                </Grid>
+            </Border>
         </Grid>
 
         <!-- ================= Barra de estado ================= -->

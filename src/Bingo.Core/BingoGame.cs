@@ -25,18 +25,13 @@ public sealed class BingoGame
     private readonly HashSet<int> _drawnNumbers = [];
     private readonly List<int> _drawOrder = [];
 
-    /// <summary>Crea una partida nueva con la figura indicada y el tablero vacío.</summary>
-    public BingoGame(BingoFigure figure)
+    /// <summary>Crea una partida nueva con el tablero vacío.</summary>
+    public BingoGame()
     {
-        ArgumentNullException.ThrowIfNull(figure);
-        Figure = figure;
     }
 
     /// <summary>Cantidad de números distintos que pueden salir (75).</summary>
     public static int NumberCount => MaxNumber - MinNumber + 1;
-
-    /// <summary>Figura que se está jugando en esta partida.</summary>
-    public BingoFigure Figure { get; private set; }
 
     /// <summary>Cantidad de números cantados hasta el momento.</summary>
     public int DrawnCount => _drawOrder.Count;
@@ -111,12 +106,10 @@ public sealed class BingoGame
         return result;
     }
 
-    /// <summary>Borra todos los números cantados y establece la figura indicada.</summary>
-    public void Reset(BingoFigure figure)
+    /// <summary>Borra todos los números cantados.</summary>
+    public void Reset()
     {
-        ArgumentNullException.ThrowIfNull(figure);
         _drawnNumbers.Clear();
         _drawOrder.Clear();
-        Figure = figure;
     }
 }

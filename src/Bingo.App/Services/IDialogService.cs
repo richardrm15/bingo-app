@@ -1,5 +1,3 @@
-using Bingo.Core;
-
 namespace Bingo.App.Services;
 
 /// <summary>
@@ -13,10 +11,4 @@ public interface IDialogService
     /// <param name="message">Texto que explica la consecuencia de confirmar.</param>
     /// <param name="acceptText">Texto del botón que confirma.</param>
     bool Confirm(string title, string message, string acceptText = "Sí, continuar");
-
-    /// <summary>
-    /// Pide al usuario qué figura se va a jugar. Devuelve <c>null</c> si cancela.
-    /// </summary>
-    /// <param name="current">Figura actualmente seleccionada (se muestra preseleccionada).</param>
-    BingoFigure? RequestFigure(BingoFigure current);
 }

@@ -13,96 +13,13 @@
     <SolidColorBrush x:Key="AccentBrush" Color="#16A34A" />
     <SolidColorBrush x:Key="AccentBrightBrush" Color="#15803D" />
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="LastRingBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="CellBackgroundBrush" Color="#F8FAFC" />
     <SolidColorBrush x:Key="CellBorderBrush" Color="#E2E8F0" />
     <SolidColorBrush x:Key="CellHoverBackgroundBrush" Color="#F1F5F9" />
     <SolidColorBrush x:Key="CellDrawnForegroundBrush" Color="#14532D" />
-    <SolidColorBrush x:Key="FigureOnBrush" Color="#22C55E" />
-    <SolidColorBrush x:Key="FigureOffBrush" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="LastHighlightBrush" Color="#22C55E" />
     <SolidColorBrush x:Key="SubtleTextBrush" Color="#94A3B8" />
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#E8F7EE" />
-
-    <!-- ============================================================
-         Bola de bingo 100 % vectorial y SIN fondo: solo se pinta el
-         círculo, así que se puede superponer a cualquier color.
-         Las geometrías se comparten entre las dos variantes (cantada
-         y apagada); cambiar los gradientes basta para reteñirla.
-         Para usar un PNG propio con transparencia, ver la nota final.
-         ============================================================ -->
-    <EllipseGeometry x:Key="BallBodyGeometry" Center="50,50" RadiusX="50" RadiusY="50" />
-    <EllipseGeometry x:Key="BallCoreGeometry" Center="50,50" RadiusX="30.5" RadiusY="30.5" />
-    <EllipseGeometry x:Key="BallRingGeometry" Center="50,50" RadiusX="34" RadiusY="34" />
-    <EllipseGeometry x:Key="BallHighlightGeometry" Center="45,25" RadiusX="31" RadiusY="15" />
-
-    <!-- Bola cantada: verde brillante con núcleo blanco y brillo superior -->
-    <DrawingBrush x:Key="BallBrush" Stretch="Uniform" Viewbox="0,0,100,100" ViewboxUnits="Absolute">
-        <DrawingBrush.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Geometry="{StaticResource BallBodyGeometry}">
-                    <GeometryDrawing.Brush>
-                        <RadialGradientBrush Center="0.42,0.34" GradientOrigin="0.36,0.28" RadiusX="0.9" RadiusY="0.9">
-                            <GradientStop Color="#FF93E874" Offset="0" />
-                            <GradientStop Color="#FF34AB58" Offset="0.52" />
-                            <GradientStop Color="#FF0E5C28" Offset="1" />
-                        </RadialGradientBrush>
-                    </GeometryDrawing.Brush>
-                </GeometryDrawing>
-
-                <GeometryDrawing Brush="White" Geometry="{StaticResource BallCoreGeometry}" />
-
-                <GeometryDrawing Geometry="{StaticResource BallRingGeometry}">
-                    <GeometryDrawing.Pen>
-                        <Pen Brush="#FF4EDD72" Thickness="2.6" />
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-
-                <GeometryDrawing Geometry="{StaticResource BallHighlightGeometry}">
-                    <GeometryDrawing.Brush>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#B8FFFFFF" Offset="0" />
-                            <GradientStop Color="#00FFFFFF" Offset="1" />
-                        </RadialGradientBrush>
-                    </GeometryDrawing.Brush>
-                </GeometryDrawing>
-            </DrawingGroup>
-        </DrawingBrush.Drawing>
-    </DrawingBrush>
-
-    <!-- Bola apagada: el número todavía no ha salido (gris mate) -->
-    <DrawingBrush x:Key="BallIdleBrush" Stretch="Uniform" Viewbox="0,0,100,100" ViewboxUnits="Absolute">
-        <DrawingBrush.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Geometry="{StaticResource BallBodyGeometry}">
-                    <GeometryDrawing.Brush>
-                        <RadialGradientBrush Center="0.42,0.34" GradientOrigin="0.36,0.28" RadiusX="0.9" RadiusY="0.9">
-                            <GradientStop Color="#FFFFFFFF" Offset="0" />
-                            <GradientStop Color="#FFE6ECF3" Offset="0.55" />
-                            <GradientStop Color="#FFB9C6D6" Offset="1" />
-                        </RadialGradientBrush>
-                    </GeometryDrawing.Brush>
-                </GeometryDrawing>
-
-                <GeometryDrawing Brush="#FFF8FAFC" Geometry="{StaticResource BallCoreGeometry}" />
-
-                <GeometryDrawing Geometry="{StaticResource BallRingGeometry}">
-                    <GeometryDrawing.Pen>
-                        <Pen Brush="#FFCBD5E1" Thickness="2.4" />
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-            </DrawingGroup>
-        </DrawingBrush.Drawing>
-    </DrawingBrush>
-
-    <!--
-      ¿Prefieres usar tu propia imagen? Guarda el PNG (con transparencia) en
-      src\Bingo.App\Assets\ball.png y sustituye los dos DrawingBrush por:
-
-        <ImageBrush x:Key="BallBrush" ImageSource="Assets/ball.png" Stretch="Uniform" />
-        <ImageBrush x:Key="BallIdleBrush" ImageSource="Assets/ball.png" Stretch="Uniform" Opacity="0.35" />
-
-      El resto de la interfaz no hay que tocarla.
-    -->
 
     <!-- ============================================================
          Contenedores y textos
@@ -123,17 +40,17 @@
         <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
     <Style x:Key="LastNumberCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource CellBackgroundBrush}" />
+        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="CornerRadius" Value="12" />
-    </Style>
-
-    <Style x:Key="PreviousNumberCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource CellBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CellBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12,4" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding LastNumber}" Value="{x:Null}">
+                <Setter Property="Background" Value="{StaticResource CellBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource CellBorderBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- ============================================================
@@ -196,41 +113,49 @@
     </Style>
 
     <!-- ============================================================
-         Casilla del tablero. El estado visual (cantado / último / no
-         aplica) se resuelve con DataTriggers sobre el ViewModel de la
-         casilla: cero lógica de presentación en el code-behind.
+         Casilla del tablero: solo el número lo más grande posible,
+         sin círculos ni adornos. El estado visual (cantado / último /
+         no aplica) se resuelve con DataTriggers sobre el ViewModel.
          ============================================================ -->
     <Style x:Key="BoardCellStyle" TargetType="Button">
-        <Setter Property="Margin" Value="3" />
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+        <Setter Property="Margin" Value="2.5" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="ToolTip" Value="{Binding Description}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <!-- Lienzo cuadrado: la bola y los aros se escalan sin deformarse -->
-                    <Viewbox Stretch="Uniform">
-                        <Grid x:Name="Chrome" Width="100" Height="100">
-                            <!-- La bola: apagada hasta que el número sale -->
-                            <Rectangle x:Name="Ball" Fill="{StaticResource BallIdleBrush}" />
+                    <Border x:Name="Chrome"
+                            Background="{StaticResource CellBackgroundBrush}"
+                            BorderBrush="{StaticResource CellBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="2,0">
+                        <Grid>
+                            <!-- Lienzo de referencia uniforme: 1..9 y 10..75 escalan al mismo tamaño máximo -->
+                            <Viewbox Stretch="Uniform">
+                                <Grid Width="108" Height="82">
+                                    <TextBlock x:Name="CellText" Text="{Binding DisplayText}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontSize="74" FontWeight="SemiBold"
+                                               Margin="0,-5,0,0"
+                                               Foreground="{StaticResource MutedTextBrush}" />
+                                </Grid>
+                            </Viewbox>
 
-                            <TextBlock x:Name="CellText" Text="{Binding DisplayText}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       FontSize="34" FontWeight="SemiBold"
-                                       Foreground="{StaticResource MutedTextBrush}" />
-
-                            <Ellipse x:Name="HoverRing" Stroke="{StaticResource AccentBrush}"
-                                     StrokeThickness="2.5" Visibility="Collapsed" />
-                            <Ellipse x:Name="LastRing" Stroke="{StaticResource LastRingBrush}"
-                                     StrokeThickness="6" Visibility="Collapsed" Margin="1" />
+                            <!-- Borde de realce exclusivo para el último número cantado -->
+                            <Border x:Name="LastHighlight"
+                                    BorderBrush="{StaticResource LastHighlightBrush}"
+                                    BorderThickness="3"
+                                    CornerRadius="9"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
                         </Grid>
-                    </Viewbox>
+                    </Border>
                     <ControlTemplate.Triggers>
                         <!-- El orden importa: los triggers posteriores ganan. -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="HoverRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CellHoverBackgroundBrush}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                         </Trigger>
                         <DataTrigger Binding="{Binding IsPlaceholder}" Value="True">
                             <Setter TargetName="Chrome" Property="Visibility" Value="Hidden" />
@@ -240,91 +165,20 @@
                             <Setter Property="ToolTip" Value="{x:Null}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsDrawn}" Value="True">
-                            <Setter TargetName="Ball" Property="Fill" Value="{StaticResource BallBrush}" />
-                            <Setter TargetName="CellText" Property="Foreground" Value="{StaticResource CellDrawnForegroundBrush}" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrightBrush}" />
+                            <Setter TargetName="CellText" Property="Foreground" Value="{StaticResource AccentForegroundBrush}" />
                             <Setter TargetName="CellText" Property="FontWeight" Value="Black" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsLast}" Value="True">
-                            <Setter TargetName="LastRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CellDrawnForegroundBrush}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource CellDrawnForegroundBrush}" />
+                            <Setter TargetName="LastHighlight" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
-
-    <!-- ============================================================
-         Patrón de una figura (5 x 5). Se usa igual en la ventana
-         principal y en el diálogo de selección; se escala con el
-         contenedor gracias al Viewbox/UniformGrid.
-         ============================================================ -->
-    <DataTemplate x:Key="FigurePatternTemplate">
-        <ItemsControl ItemsSource="{Binding Cells}" Focusable="False">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Rows="5" Columns="5" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border CornerRadius="2" Margin="1">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Background" Value="{StaticResource FigureOffBrush}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource FigureOnBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </DataTemplate>
-
-    <!-- ============================================================
-         Lista de figuras del diálogo de nueva partida
-         ============================================================ -->
-    <Style x:Key="FigureListBoxStyle" TargetType="ListBox">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-        <Setter Property="ItemContainerStyle">
-            <Setter.Value>
-                <Style TargetType="ListBoxItem">
-                    <Setter Property="Margin" Value="0,0,0,6" />
-                    <Setter Property="Padding" Value="10" />
-                    <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
-                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ListBoxItem">
-                                <Border x:Name="Chrome" CornerRadius="10"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="2"
-                                        Padding="{TemplateBinding Padding}">
-                                    <ContentPresenter />
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CellHoverBackgroundBrush}" />
-                                    </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-
-
 
 </ResourceDictionary>

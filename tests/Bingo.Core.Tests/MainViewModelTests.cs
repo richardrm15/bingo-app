@@ -1,6 +1,5 @@
 using Bingo.App.Services;
 using Bingo.App.ViewModels;
-using Bingo.Core;
 
 namespace Bingo.Core.Tests;
 
@@ -11,23 +10,10 @@ internal sealed class FakeDialogService : IDialogService
 
     public int ConfirmCalls { get; private set; }
 
-    public BingoFigure? FigureToReturn { get; set; }
-
-    public int RequestFigureCalls { get; private set; }
-
-    public BingoFigure? LastRequestedCurrentFigure { get; private set; }
-
     public bool Confirm(string title, string message, string acceptText = "Sí, continuar")
     {
         ConfirmCalls++;
         return ConfirmResult;
-    }
-
-    public BingoFigure? RequestFigure(BingoFigure current)
-    {
-        RequestFigureCalls++;
-        LastRequestedCurrentFigure = current;
-        return FigureToReturn;
     }
 }
 
@@ -56,25 +42,13 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
-    public void Constructor_ShowsDefaultFigureAndEmptyBoard()
+    public void Constructor_StartsWithEmptyBoard()
     {
         var (viewModel, _) = CreateViewModel();
 
-        Assert.Equal("Línea · 5 en línea", viewModel.FigureName);
         Assert.False(viewModel.HasDrawnNumbers);
         Assert.Equal("0 / 75", viewModel.CounterText);
         Assert.Equal("—", viewModel.LastNumberText);
-        Assert.Equal("—", viewModel.PreviousNumberText);
-    }
-
-    [Fact]
-    public void Constructor_UsesTheAnyLineFigureWithTwelveForms()
-    {
-        var (viewModel, _) = CreateViewModel();
-
-        Assert.Equal("linea-5", viewModel.CurrentFigure.Key);
-        Assert.Equal(12, viewModel.CurrentFigure.Patterns.Count);
-        Assert.False(viewModel.CurrentFigure.IsSinglePattern);
     }
 
     [Fact]
@@ -115,7 +89,7 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
-    public void MarkCell_KeepsLastTwoNumbers()
+    public void MarkCell_KeepsLastNumber()
     {
         var (viewModel, _) = CreateViewModel();
 
@@ -124,9 +98,7 @@ public sealed class MainViewModelTests
         Mark(viewModel, 64);
 
         Assert.Equal(64, viewModel.LastNumber);
-        Assert.Equal(21, viewModel.PreviousNumber);
         Assert.Equal("64", viewModel.LastNumberText);
-        Assert.Equal("21", viewModel.PreviousNumberText);
     }
 
     [Fact]
@@ -173,12 +145,12 @@ public sealed class MainViewModelTests
         viewModel.UndoCommand.Execute(null);
 
         Assert.Equal(14, viewModel.LastNumber);
-        Assert.Null(viewModel.PreviousNumber);
         Assert.False(viewModel.Cells.Single(cell => cell.Value == 15).IsDrawn);
         Assert.True(viewModel.UndoCommand.CanExecute(null));
 
         viewModel.UndoCommand.Execute(null);
 
+        Assert.Null(viewModel.LastNumber);
         Assert.False(viewModel.HasDrawnNumbers);
         Assert.False(viewModel.UndoCommand.CanExecute(null));
         Assert.Equal("0 / 75", viewModel.CounterText);

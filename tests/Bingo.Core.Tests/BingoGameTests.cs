@@ -4,7 +4,7 @@ namespace Bingo.Core.Tests;
 
 public sealed class BingoGameTests
 {
-    private static BingoGame CreateGame() => new(FigureCatalog.Default);
+    private static BingoGame CreateGame() => new();
 
     [Fact]
     public void TryDraw_RegistersValidNumber()
@@ -123,20 +123,18 @@ public sealed class BingoGameTests
     }
 
     [Fact]
-    public void Reset_ClearsNumbersAndSetsFigure()
+    public void Reset_ClearsNumbers()
     {
         var game = CreateGame();
         game.TryDraw(1);
         game.TryDraw(2);
-        var figure = FigureCatalog.FindByKey("cruz")!;
 
-        game.Reset(figure);
+        game.Reset();
 
         Assert.Equal(0, game.DrawnCount);
         Assert.Empty(game.DrawOrder);
         Assert.Empty(game.GetLastDrawn(2));
         Assert.False(game.IsDrawn(1));
-        Assert.Same(figure, game.Figure);
     }
 
     [Fact]
@@ -160,8 +158,4 @@ public sealed class BingoGameTests
     [InlineData(76, false)]
     public void IsValidNumber_UsesInclusiveRange(int number, bool expected) =>
         Assert.Equal(expected, BingoGame.IsValidNumber(number));
-
-    [Fact]
-    public void Constructor_ThrowsWithoutFigure() =>
-        Assert.Throws<ArgumentNullException>(() => new BingoGame(null!));
 }

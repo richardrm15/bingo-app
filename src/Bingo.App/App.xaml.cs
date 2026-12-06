@@ -21,8 +21,5 @@ public partial class App : Application
 
         MainWindow = window;
         window.Show();
-
-        // La primera partida se crea preguntando la figura al usuario.
-        viewModel.StartFirstGame();
     }
 }
