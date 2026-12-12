@@ -25,7 +25,7 @@ public sealed class MainViewModelTests
         return (new MainViewModel(dialogs), dialogs);
     }
 
-    /// <summary>Simula el clic en la bola del número indicado.</summary>
+    /// <summary>Simula el clic en la casilla del número indicado.</summary>
     private static void Mark(MainViewModel viewModel, int number) =>
         viewModel.MarkCellCommand.Execute(viewModel.Cells.Single(cell => cell.Value == number));
 

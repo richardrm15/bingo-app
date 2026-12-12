@@ -106,18 +106,23 @@ prueba de humo que carga el XAML real y comprueba que el tablero genera sus 80 c
 ```
 Bingo.slnx
 Directory.Build.props              Convenciones compartidas (Nullable, ImplicitUsings, ...)
+publish.ps1                        Script para generar el ejecutable único win-x64
 src/
   Bingo.Core/                      Dominio sin dependencias de UI (testeable al 100 %)
     BingoGame.cs                   Estado de la partida: números, orden, deshacer
     DrawResult.cs                  Ok / AlreadyDrawn / OutOfRange
   Bingo.App/                       WPF + MVVM
     App.xaml(.cs)                  Raíz de composición + recursos de la aplicación
-    MainWindow.xaml(.cs)           Vista del tablero
+    MainWindow.xaml(.cs)           Vista del tablero y del último número cantado
+    Assets/app.ico                 Icono multi-tamaño de la ventana y del ejecutable
+    Properties/PublishProfiles/
+      win-x64.pubxml               Perfil de publicación autónomo (un único archivo)
     ViewModels/MainViewModel.cs    Estado enlazable + comandos
     ViewModels/NumberCellViewModel.cs
     Services/IDialogService.cs     Abstracción de diálogos (testeable)
     Services/DialogService.cs      Implementación con ventana modal
     Views/ConfirmDialog.xaml(.cs)  Confirmación de borrado
+    Resources/Logo.xaml            Marca vectorial de la aplicación
     Resources/Styles.xaml          Paleta, estilos y plantillas (tema claro, acento verde)
 tests/
   Bingo.Core.Tests/                xUnit: dominio, ViewModel y humo de la ventana
@@ -130,9 +135,9 @@ tests/
 - **MVVM con CommunityToolkit.Mvvm**: `[ObservableProperty]` y `[RelayCommand]` evitan
   código repetitivo; los comandos exponen `CanExecute` (por ejemplo «Deshacer» se
   deshabilita solo).
-- **Cero lógica en el code-behind**: la ventana solo compone la vista; los estados
-  visuales (bola cantada, última cantada, casilla no usada) se resuelven con `DataTrigger`
-  en `Styles.xaml`.
+- **Cero lógica de negocio en el code-behind**: la ventana solo compone la vista y gestiona
+  el estado de pantalla completa; los estados visuales (casilla cantada, última cantada,
+  casilla no usada) se resuelven con `DataTrigger` en `Styles.xaml`.
 - **Diálogos detrás de `IDialogService`**: el ViewModel se prueba con un doble, sin abrir
   ventanas. La confirmación usa una ventana WPF propia (`ConfirmDialog`) con la
   misma estética que el resto de la app: no se usa el `MessageBox` del sistema.
